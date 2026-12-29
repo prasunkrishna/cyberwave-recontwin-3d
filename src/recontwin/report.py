@@ -141,7 +141,7 @@ def generate_overview_png(
                 handle.set_sizes([24])
 
     fig.suptitle(
-        "ReconTwin 3D — Volumetric Change-Detection Overview",
+        "ReconTwin 3D: Volumetric Change-Detection Overview",
         x=0.06,
         y=0.955,
         ha="left",
@@ -257,7 +257,7 @@ def generate_html_report(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ReconTwin 3D — Mission Report</title>
+  <title>ReconTwin 3D: Mission Report</title>
   <style>
     :root {{
       --bg: #070d19;
@@ -343,7 +343,7 @@ def generate_html_report(
 <body>
   <header>
     <div>
-      <h1>ReconTwin 3D — Mission Inspection Report</h1>
+      <h1>ReconTwin 3D: Mission Inspection Report</h1>
       <div class="sub">Autonomous 3D voxel reconstruction &amp; volumetric change detection on Cyberwave</div>
     </div>
     <div class="sub">

@@ -308,20 +308,34 @@ class CyberwaveAdapter:
         self._cw = cyberwave.Cyberwave(api_key=self.api_key)
 
         # 1. Resolve twin & environment BEFORE cw.affect(...)
-        self._twin = self._cw.twin(self.twin_uuid)
+        # Always pass twin_id/environment_id by keyword (positional arg 1 is asset_key!)
+        self._twin = self._cw.twin(
+            twin_id=self.twin_uuid,
+            environment_id=self.environment_id,
+        )
         self._verify_environment_assets()
 
         # 2. Switch runtime backend cleanly (duration capped server-side)
         if self.runtime_mode in {"simulation", "mujoco"}:
-            self._cw.affect(
-                "simulation",
-                environment_id=self.environment_id,
-                duration=float(self.max_sim_duration_s),
-            )
-            self._started_sim = True
-            # Capture simulation id(s) so close() stops via SimulationManager.stop(env_id, sim_id)
-            active = self._resolve_active_simulation_ids()
-            self._sim = active[0] if active else None
+            active_handle = None
+            sims_mgr = self._cw.environments.simulations
+            if callable(getattr(sims_mgr, "get_active", None)):
+                active_handle = sims_mgr.get_active(self.environment_id)
+            if active_handle is None:
+                active_handle = sims_mgr.start(
+                    self.environment_id,
+                    backend="mujoco",
+                    duration=float(self.max_sim_duration_s),
+                    stream_data=True,
+                )
+                self._started_sim = True
+            if callable(getattr(active_handle, "wait_until_active", None)):
+                active_handle.wait_until_active(timeout=120.0, poll=2.0)
+            self._sim = getattr(active_handle, "simulation_id", None)
+            self._cw.affect("simulation", environment_id=self.environment_id)
+            if self._sim is None:
+                active = self._resolve_active_simulation_ids()
+                self._sim = active[0] if active else None
         elif self.runtime_mode == "playground":
             self._cw.affect("playground", environment_id=self.environment_id)
         elif self.runtime_mode == "live":
@@ -333,7 +347,7 @@ class CyberwaveAdapter:
         if self.runtime_mode != "playground":
             self._attach_lidar_subscription()
 
-    def get_pose(self) -> Pose3D | None:
+    def get_pose(self, timeout_s: float = 0.5) -> Pose3D | None:
         """Query PoseHandle (v0 first per Phase 0 probe, then v1 fallback)."""
         if self._twin is None:
             return None
@@ -342,10 +356,18 @@ class CyberwaveAdapter:
         if pose_handle is not None and callable(getattr(pose_handle, "get", None)):
             for version in ("v0", "v1"):
                 try:
-                    view = pose_handle.get(version=version)
+                    view = pose_handle.get(timeout=timeout_s, version=version)
                     parsed = extract_pose_from_view(view, timestamp=now)
                     if parsed is not None:
                         return parsed
+                except TypeError:
+                    try:
+                        view = pose_handle.get(version=version)
+                        parsed = extract_pose_from_view(view, timestamp=now)
+                        if parsed is not None:
+                            return parsed
+                    except Exception:
+                        continue
                 except Exception:
                     continue
 
@@ -403,12 +425,14 @@ class CyberwaveAdapter:
             return None
 
     def drive(self, linear_x_mps: float, angular_z_rps: float, duration_s: float) -> None:
-        """Drive using verified `twin.locomotion.move(...)` with signed angular_z.
+        """Drive using Go2's verified MQTT catalog commands (no generic 'move' command!).
 
-        Avoids two SDK traps:
-        - `twin.locomote` does not exist on LocomoteJointCameraTwin (`twin.locomotion` does).
-        - `turn_right(angle)` sends `+abs(angle)`; signed `angular_z` in `move()` is reliable.
-        - `move_forward(x)` treats `x` as m/s speed, NOT metres.
+        Live Phase 2 MuJoCo findings on unitree/go2:
+        - Allowed commands: hello, led_toggle, move_backward, move_forward, recovery_stand,
+          sit_down, stand_up, stop, take_photo, turn_left, turn_right.
+        - Generic command 'move' is rejected by the twin MQTT catalog.
+        - move_forward/move_backward take speed (m/s), NOT metres.
+        - turn_left/turn_right take speed (rad/s) as abs() with direction in command name.
         """
         if self._twin is None:
             raise RuntimeError("Adapter not started")
@@ -420,7 +444,16 @@ class CyberwaveAdapter:
         wz = clamp_velocity(angular_z_rps, self.profile.max_angular_rps)
         dur = max(0.05, min(float(duration_s), 5.0))
         try:
-            locomotion.move(linear_x=vx, angular_z=wz, duration=dur)
+            if abs(vx) >= abs(wz) and abs(vx) > 1e-3:
+                if vx > 0:
+                    locomotion.move_forward(abs(vx), duration=dur)
+                else:
+                    locomotion.move_backward(abs(vx), duration=dur)
+            elif abs(wz) > 1e-3:
+                if wz > 0:
+                    locomotion.turn_left(abs(wz), duration=dur)
+                else:
+                    locomotion.turn_right(abs(wz), duration=dur)
         finally:
             self.stop()
 
@@ -459,6 +492,7 @@ class CyberwaveAdapter:
         return res if isinstance(res, dict) else {"result": repr(res)}
 
     def upload_evidence(self, path: str | Path, cluster: AnomalyCluster) -> dict[str, Any] | None:
+        """Two-step verified cyberwave==0.7.8 attachment API: create() then upload(uuid, file)."""
         if self._cw is None:
             return None
         attachments = getattr(self._cw, "attachments", None)
@@ -467,14 +501,22 @@ class CyberwaveAdapter:
         p = Path(path)
         if not p.exists():
             return None
-        for method_name in ("upload", "create"):
-            fn = getattr(attachments, method_name, None)
-            if callable(fn):
-                try:
-                    res = fn(file_path=str(p), metadata={"cluster_id": cluster.id, "twin_uuid": self.twin_uuid})
-                    return res if isinstance(res, dict) else {"result": repr(res)}
-                except Exception as exc:
-                    logger.warning("Evidence upload via %s failed: %s", method_name, exc)
+        create_fn = getattr(attachments, "create", None)
+        upload_fn = getattr(attachments, "upload", None)
+        if callable(create_fn) and callable(upload_fn):
+            try:
+                att = create_fn(
+                    metadata={"cluster_id": cluster.id, "label": cluster.label},
+                    twin_uuid=self.twin_uuid,
+                    environment_uuid=self.environment_id,
+                )
+                att_id = getattr(att, "uuid", None) or (att.get("uuid") if isinstance(att, dict) else None)
+                if not att_id:
+                    return None
+                res = upload_fn(str(att_id), str(p), filename=p.name)
+                return res if isinstance(res, dict) else {"attachment_id": str(att_id), "result": repr(res)}
+            except Exception as exc:
+                logger.warning("Two-step attachment upload failed: %s", exc)
         return None
 
     def close(self) -> None:
