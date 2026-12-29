@@ -1,0 +1,1284 @@
+{
+  "timestamp": "2026-12-29T22:34:13Z",
+  "pointcloud_events": [],
+  "lidar_events": [],
+  "errors": [
+    "locomote.move: AttributeError: 'LocomoteJointCameraTwin' object has no attribute 'locomote'"
+  ],
+  "environment_id": "eab44ecc-cef5-4c59-89de-312627a6b117",
+  "environment_name": "ReconTwin 3D Dev Bay",
+  "go2_uuid": "c0fe4478-4fee-41b0-a1d2-34eff261f44a",
+  "go2_sensors": [
+    {
+      "id": "lidar_4d",
+      "name": "lidar_4d",
+      "type": "lidar_4d",
+      "model": "unitree_4d_lidar_l1",
+      "fov_degrees": 90.0,
+      "parent_link": "radar",
+      "offset": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.15
+        },
+        "rotation": {
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "parameters": {
+        "update_rate": 10.0,
+        "vfov_rad": 1.5707963267948966,
+        "hfov_rad": 6.283185307179586,
+        "min_range": 0.05,
+        "max_range": 30.0,
+        "points_per_second": 21600,
+        "velocity_sensing": true
+      }
+    },
+    {
+      "id": "front_camera",
+      "name": "front_camera",
+      "type": "rgb",
+      "model": "go2_hd_camera",
+      "fov_degrees": 88.5072,
+      "parent_link": "front_camera",
+      "offset": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "w": 0.5,
+          "x": 0.5,
+          "y": -0.5,
+          "z": -0.5
+        }
+      },
+      "parameters": {
+        "width": 1280,
+        "height": 720,
+        "update_rate": 30.0,
+        "vfov_rad": 1.5447420517211252
+      }
+    },
+    {
+      "id": "go2_mic",
+      "name": "go2_mic",
+      "type": "audio",
+      "model": "unitree_go2_intercom_microphone",
+      "parent_link": "Head_upper",
+      "offset": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation": {
+          "w": 1.0,
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "parameters": {
+        "update_rate": null,
+        "audio_channels": 1,
+        "audio_sample_rate": 48000,
+        "enable_audio": false,
+        "enable_recording": true,
+        "auto_recording_audio": false
+      }
+    }
+  ],
+  "go2_camera_ids": [
+    "front_camera"
+  ],
+  "preflight": {
+    "backend": "mujoco",
+    "execution_profile": null,
+    "enabled": true,
+    "eligible": true,
+    "available_backends": [
+      "mujoco",
+      "mujoco_warp",
+      "isaac"
+    ],
+    "execution_profiles": [],
+    "experimental_execution_profiles": [],
+    "blocking_assets": [],
+    "reasons": [],
+    "bundle": {
+      "status": "ready",
+      "digest": null,
+      "error": null,
+      "warnings": [],
+      "warnings_count": 0,
+      "rejected_features": [],
+      "rejected_features_count": 0
+    },
+    "environment_revision": null,
+    "pending_overdue_after_seconds": null,
+    "capacity": null,
+    "warnings": []
+  },
+  "raw_handle_events": [
+    {
+      "t": 263633.781,
+      "shape": [
+        53,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263633.796,
+      "shape": [
+        47,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263633.89,
+      "shape": [
+        47,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.0,
+      "shape": [
+        47,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.109,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.203,
+      "shape": [
+        47,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.359,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.468,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.578,
+      "shape": [
+        49,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.734,
+      "shape": [
+        47,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263634.875,
+      "shape": [
+        47,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.031,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.14,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.296,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.39,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.5,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.609,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.718,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.812,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263635.921,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.031,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.14,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.234,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.343,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.453,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.562,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.656,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.765,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.875,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263636.984,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.093,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.203,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.359,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.453,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.562,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.671,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.781,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263637.89,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.0,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.109,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.203,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.312,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.421,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.531,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.625,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.781,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263638.89,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.0,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.109,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.203,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.312,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.468,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.578,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.687,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.796,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263639.953,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.062,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.171,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.312,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.421,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.531,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.64,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.75,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.859,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263640.968,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.078,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.171,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.281,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.39,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.531,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.64,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.75,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.859,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263641.953,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.062,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.171,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.265,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.375,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.531,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.625,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.734,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.843,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263642.953,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.046,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.156,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.265,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.375,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.484,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.593,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.703,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.812,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263643.968,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.125,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.234,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.343,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.5,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.609,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.703,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.796,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263644.921,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.031,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.125,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.281,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.39,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.5,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.656,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.765,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.875,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263645.984,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.093,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.25,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.343,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.515,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.625,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.718,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.828,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263646.937,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.031,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.14,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.25,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.406,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.515,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.671,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.781,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.89,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263647.984,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.093,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.203,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.312,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.406,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.531,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.64,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.875,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.953,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263648.953,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263649.062,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263649.234,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263649.312,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263649.468,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263649.625,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    },
+    {
+      "t": 263649.734,
+      "shape": [
+        48,
+        3
+      ],
+      "dtype": "float32"
+    }
+  ],
+  "pose_v0_before": {
+    "present": true,
+    "frame_id": "<bound method PoseView.frame_id of PoseView(pose=CartesianPose(spatial_state=SpatialState(reference_frame=''), position=Vector3d(x=-0.012574980182479475, y=-1.3970600752716216e-05, z=0.3182348746269849), orientation=Quaterniond(x=1.6059843539730798e-06, y=0.0008509367845394927, z=-2.456758109447094e-05, w=0.9999996376501562)))>",
+    "position": null,
+    "orientation": null,
+    "translation_dict": "<bound method PoseView.translation_dict of PoseView(pose=CartesianPose(spatial_state=SpatialState(reference_frame=''), position=Vector3d(x=-0.012574980182479475, y=-1.3970600752716216e-05, z=0.3182348746269849), orientation=Quaterniond(x=1.6059843539730798e-06, y=0.0008509367845394927, z=-2.456758109447094e-05, w=0.9999996376501562)))>",
+    "orientation_dict": "<bound method PoseView.orientation_dict of PoseView(pose=CartesianPose(spatial_state=SpatialState(reference_frame=''), position=Vector3d(x=-0.012574980182479475, y=-1.3970600752716216e-05, z=0.3182348746269849), orientation=Quaterniond(x=1.6059843539730798e-06, y=0.0008509367845394927, z=-2.456758109447094e-05, w=0.9999996376501562)))>"
+  },
+  "pose_v1_before": {
+    "present": true,
+    "frame_id": "<bound method PoseView.frame_id of PoseView(pose=None)>",
+    "position": null,
+    "orientation": null,
+    "translation_dict": "<bound method PoseView.translation_dict of PoseView(pose=None)>",
+    "orientation_dict": "<bound method PoseView.orientation_dict of PoseView(pose=None)>"
+  },
+  "direct_get_pointcloud_shape": [
+    48,
+    3
+  ],
+  "direct_get_pointcloud_dtype": "float32",
+  "direct_get_pointcloud_finite": 48,
+  "rgb_frame_bytes": 6941,
+  "rgb_frame_sensor_id": "front_camera",
+  "active_after_stop": null
+}
