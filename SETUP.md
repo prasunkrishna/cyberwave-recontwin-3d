@@ -14,7 +14,7 @@
    - Name: `BRIDGE_KEY`
    - Value: your **`Remote (remote)`** key (`agb_...`)
    - Allowed host: `<your-service-hostname>` (just the host, no `https://`)
-   - Injection / Auth type: **Bearer token** (`Authorization: Bearer ...` — `bridge.py` omits the header when `BRIDGE_KEY` isn't in the shell so the proxy injects it cleanly without exposing your key inside the cloud VM!)
+   - Injection / Auth type: **Bearer token** (`Authorization: Bearer ...`: `bridge.py` omits the header when `BRIDGE_KEY` isn't in the shell so the proxy injects it cleanly without exposing your key inside the cloud VM!)
 3. Under **Environment variables → + Add variable**, add:
    - `BRIDGE_URL` = `https://<your-service-hostname>`
    - `BRIDGE_ROLE` = `remote`
@@ -30,7 +30,7 @@
    ```
 
 ## 3. Connect Your Laptop (Windows / macOS / Linux)
-Download `bridge.py` and `laptop_watcher.py` from your bridge dashboard (no `pip install` needed — uses Python 3 stdlib only!).
+Download `bridge.py` and `laptop_watcher.py` from your bridge dashboard (no `pip install` needed: uses Python 3 stdlib only!).
 
 ### Windows (PowerShell)
 ```powershell
@@ -63,5 +63,5 @@ python3 laptop_watcher.py --channel <CHANNEL_ID> --cwd /path/to/your/roblox-repo
 *(Without `--auto-run-agy`, messages simply print in your terminal and stay in the web dashboard so nothing runs unexpectedly while you're gaming.)*
 
 ## Quota Safety
-- Default polling is `15s` active / `45s` idle (~2,000–5,500 reads/day even running 24/7 — well under Firestore's 50,000 reads/day free cap).
+- Default polling is `15s` active / `45s` idle (~2,000–5,500 reads/day even running 24/7: well under Firestore's 50,000 reads/day free cap).
 - Delete old resolved messages from the dashboard anytime to keep storage tiny (1 GiB free cap).

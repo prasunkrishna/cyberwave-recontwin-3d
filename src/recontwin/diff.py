@@ -54,6 +54,41 @@ def _geometric_label(change_type: ChangeType, size_m: tuple[float, float, float]
     return "removed_item_cluster"
 
 
+def _ray_hits_aabb(
+    origin: np.ndarray,
+    targets: np.ndarray,
+    bbox_min: tuple[float, float, float],
+    bbox_max: tuple[float, float, float],
+    pad_m: float,
+) -> np.ndarray:
+    """Vectorized 3D slab test: True when segment origin->target hits expanded AABB."""
+    if targets.shape[0] == 0:
+        return np.zeros((0,), dtype=bool)
+    o = np.asarray(origin, dtype=np.float64)
+    d = targets.astype(np.float64) - o[None, :]
+    lo = np.asarray(bbox_min, dtype=np.float64) - float(pad_m)
+    hi = np.asarray(bbox_max, dtype=np.float64) + float(pad_m)
+
+    t_min = np.zeros((targets.shape[0],), dtype=np.float64)
+    t_max = np.ones((targets.shape[0],), dtype=np.float64)
+    valid = np.ones((targets.shape[0],), dtype=bool)
+
+    for axis in range(3):
+        da = d[:, axis]
+        parallel = np.abs(da) < 1e-9
+        valid &= ~(parallel & ((o[axis] < lo[axis]) | (o[axis] > hi[axis])))
+        safe_da = np.where(parallel, 1.0, da)
+        t1 = (lo[axis] - o[axis]) / safe_da
+        t2 = (hi[axis] - o[axis]) / safe_da
+        ta = np.minimum(t1, t2)
+        tb = np.maximum(t1, t2)
+        t_min = np.where(parallel, t_min, np.maximum(t_min, ta))
+        t_max = np.where(parallel, t_max, np.minimum(t_max, tb))
+
+    # Require strict interior intersection so co-planar surface points are not self-occluded
+    return valid & (t_max >= t_min) & (t_min > 0.02) & (t_min < 0.98)
+
+
 class ChangeDetector3D:
     """Detect added and removed 3D geometry between baseline and patrol voxel maps."""
 
@@ -64,6 +99,7 @@ class ChangeDetector3D:
         min_cluster_points: int = 12,
         min_z: float = 0.12,
         max_z: float | None = 4.0,
+        occlusion_radius_m: float = 0.15,
     ) -> None:
         if threshold_m <= 0:
             raise ValueError("threshold_m must be positive")
@@ -71,11 +107,17 @@ class ChangeDetector3D:
             raise ValueError("cluster_eps_m must be positive")
         if min_cluster_points <= 0:
             raise ValueError("min_cluster_points must be positive")
+        if occlusion_radius_m < 0:
+            raise ValueError("occlusion_radius_m must be non-negative")
         self.threshold_m = float(threshold_m)
         self.cluster_eps_m = float(cluster_eps_m)
         self.min_cluster_points = int(min_cluster_points)
         self.min_z = float(min_z)
         self.max_z = float(max_z) if max_z is not None else None
+        self.occlusion_radius_m = float(occlusion_radius_m)
+
+        self.last_occluded_points: np.ndarray = np.empty((0, 3), dtype=np.float32)
+        self.last_occluded_count: int = 0
 
     def _cluster_points(
         self,
@@ -156,12 +198,51 @@ class ChangeDetector3D:
 
         return clusters
 
+    def _suppress_occluded_removed(
+        self,
+        sensor_origin: tuple[float, float, float],
+        added_clusters: list[AnomalyCluster],
+        removed_pts: np.ndarray,
+        removed_d: np.ndarray,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Exclude candidate removed points hidden in the shadow of an added cluster."""
+        if not added_clusters or removed_pts.shape[0] == 0:
+            return removed_pts, removed_d, np.empty((0, 3), dtype=np.float32)
+
+        origin = np.asarray(sensor_origin, dtype=np.float64)
+        occluded_mask = np.zeros((removed_pts.shape[0],), dtype=bool)
+        for occluder in added_clusters:
+            occluded_mask |= _ray_hits_aabb(
+                origin,
+                removed_pts,
+                occluder.bbox_min,
+                occluder.bbox_max,
+                pad_m=self.occlusion_radius_m,
+            )
+
+        keep_mask = ~occluded_mask
+        return (
+            np.ascontiguousarray(removed_pts[keep_mask], dtype=np.float32),
+            np.asarray(removed_d[keep_mask], dtype=np.float64),
+            np.ascontiguousarray(removed_pts[occluded_mask], dtype=np.float32),
+        )
+
     def detect(
         self,
         baseline_points: np.ndarray,
         patrol_points: np.ndarray,
+        sensor_origin: tuple[float, float, float] | None = None,
     ) -> tuple[list[AnomalyCluster], np.ndarray, np.ndarray]:
-        """Compare patrol against baseline and return (clusters, added_pts, removed_pts)."""
+        """Compare patrol against baseline and return (clusters, added_pts, removed_pts).
+
+        When `sensor_origin` is provided (world XYZ of the patrol sensor), candidate
+        `removed` points lying strictly in the ray-cast shadow behind any `added`
+        cluster's expanded AABB are excluded and recorded in `self.last_occluded_points`
+        and `self.last_occluded_count`.
+        """
+        self.last_occluded_points = np.empty((0, 3), dtype=np.float32)
+        self.last_occluded_count = 0
+
         base = clip_floor(baseline_points, min_z=self.min_z, max_z=self.max_z)
         live = clip_floor(patrol_points, min_z=self.min_z, max_z=self.max_z)
 
@@ -194,9 +275,19 @@ class ChangeDetector3D:
             removed_pts = np.ascontiguousarray(base[removed_mask], dtype=np.float32)
             removed_d = np.asarray(d_base_to_live[removed_mask], dtype=np.float64)
 
-        clusters = self._cluster_points(added_pts, added_d, "added") + self._cluster_points(
-            removed_pts, removed_d, "removed"
-        )
+        added_clusters = self._cluster_points(added_pts, added_d, "added")
+
+        if sensor_origin is not None:
+            removed_pts, removed_d, occluded_pts = self._suppress_occluded_removed(
+                sensor_origin,
+                added_clusters,
+                removed_pts,
+                removed_d,
+            )
+            self.last_occluded_points = occluded_pts
+            self.last_occluded_count = int(occluded_pts.shape[0])
+
+        clusters = added_clusters + self._cluster_points(removed_pts, removed_d, "removed")
 
         # Keep only clustered anomaly points for cleaner visualizations if desired
         clusters.sort(

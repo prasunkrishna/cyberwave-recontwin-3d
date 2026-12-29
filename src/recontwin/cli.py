@@ -179,13 +179,23 @@ def _cmd_demo_offline(args: argparse.Namespace) -> int:
 def _cmd_diff(args: argparse.Namespace) -> int:
     base_pts, _ = read_ply(args.baseline)
     patrol_pts, _ = read_ply(args.patrol)
+    sensor_origin = None
+    if args.sensor_origin:
+        parts = [float(v.strip()) for v in args.sensor_origin.split(",")]
+        if len(parts) != 3:
+            raise ValueError("--sensor-origin must be 'x,y,z'")
+        sensor_origin = (parts[0], parts[1], parts[2])
     detector = ChangeDetector3D(
         threshold_m=args.threshold,
         cluster_eps_m=args.cluster_eps,
         min_cluster_points=args.min_points,
         min_z=args.min_z,
     )
-    clusters, added_pts, removed_pts = detector.detect(base_pts, patrol_pts)
+    clusters, added_pts, removed_pts = detector.detect(
+        base_pts,
+        patrol_pts,
+        sensor_origin=sensor_origin,
+    )
     added_count, removed_count = summarize_anomalies(clusters)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -198,6 +208,7 @@ def _cmd_diff(args: argparse.Namespace) -> int:
         stale_dropped=0,
         added_count=added_count,
         removed_count=removed_count,
+        occluded_count=detector.last_occluded_count,
         baseline_voxels=int(base_pts.shape[0]),
         patrol_voxels=int(patrol_pts.shape[0]),
         change_threshold_m=args.threshold,
@@ -211,9 +222,30 @@ def _cmd_diff(args: argparse.Namespace) -> int:
         json.dumps(metrics.to_dict(), indent=2),
         encoding="utf-8",
     )
-    generate_html_report(base_pts, patrol_pts, added_pts, removed_pts, clusters, metrics, out_dir / "report.html")
-    generate_overview_png(base_pts, patrol_pts, added_pts, removed_pts, clusters, metrics, out_dir / "overview.png")
-    print(f"Detected {added_count} added and {removed_count} removed clusters -> {out_dir}")
+    generate_html_report(
+        base_pts,
+        patrol_pts,
+        added_pts,
+        removed_pts,
+        clusters,
+        metrics,
+        out_dir / "report.html",
+        occluded_pts=detector.last_occluded_points,
+    )
+    generate_overview_png(
+        base_pts,
+        patrol_pts,
+        added_pts,
+        removed_pts,
+        clusters,
+        metrics,
+        out_dir / "overview.png",
+        occluded_pts=detector.last_occluded_points,
+    )
+    print(
+        f"Detected {added_count} added, {removed_count} removed "
+        f"(suppressed {detector.last_occluded_count} occluded pts) -> {out_dir}"
+    )
     return 0
 
 
@@ -306,6 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff.add_argument("--cluster-eps", type=float, default=0.35)
     p_diff.add_argument("--min-points", type=int, default=12)
     p_diff.add_argument("--min-z", type=float, default=0.12)
+    p_diff.add_argument("--sensor-origin", default=None, help="Optional world sensor origin 'x,y,z' for occlusion suppression")
     p_diff.set_defaults(func=_cmd_diff)
 
     p_probe = sub.add_parser("probe", help="Run a short live Cyberwave sensor probe (local laptop)")

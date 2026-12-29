@@ -44,6 +44,7 @@ def generate_overview_png(
     clusters: list[AnomalyCluster],
     metrics: MissionMetrics,
     out_path: str | Path,
+    occluded_pts: np.ndarray | None = None,
 ) -> Path:
     """Render a headless 2-panel Top-Down (XY) and Side Elevation (XZ) PNG overview."""
     import matplotlib
@@ -55,8 +56,8 @@ def generate_overview_png(
     target = Path(out_path)
     target.parent.mkdir(parents=True, exist_ok=True)
 
-    fig, (ax_xy, ax_xz) = plt.subplots(1, 2, figsize=(14, 6.2), facecolor="#0b1120")
-    fig.subplots_adjust(wspace=0.18, top=0.82, bottom=0.12, left=0.06, right=0.98)
+    fig, (ax_xy, ax_xz) = plt.subplots(1, 2, figsize=(14, 6.4), facecolor="#0b1120")
+    fig.subplots_adjust(wspace=0.18, top=0.80, bottom=0.12, left=0.06, right=0.98)
 
     for ax in (ax_xy, ax_xz):
         ax.set_facecolor("#0f172a")
@@ -69,6 +70,7 @@ def generate_overview_png(
     patrol_disp = _downsample_for_display(patrol_pts, 12_000)
     added_disp = _downsample_for_display(added_pts, 6_000)
     removed_disp = _downsample_for_display(removed_pts, 6_000)
+    occ_disp = _downsample_for_display(occluded_pts, 4_000) if occluded_pts is not None else np.empty((0, 3), dtype=np.float32)
 
     if base_disp.shape[0] > 0:
         ax_xy.scatter(base_disp[:, 0], base_disp[:, 1], s=3, c="#22d3ee", alpha=0.55, label="Baseline")
@@ -76,6 +78,9 @@ def generate_overview_png(
     if patrol_disp.shape[0] > 0:
         ax_xy.scatter(patrol_disp[:, 0], patrol_disp[:, 1], s=1.5, c="#64748b", alpha=0.22, label="Patrol")
         ax_xz.scatter(patrol_disp[:, 0], patrol_disp[:, 2], s=1.5, c="#64748b", alpha=0.22, label="Patrol")
+    if occ_disp.shape[0] > 0:
+        ax_xy.scatter(occ_disp[:, 0], occ_disp[:, 1], s=8, c="#a78bfa", alpha=0.72, marker="x", linewidths=1.0, label="Occluded (shadow)")
+        ax_xz.scatter(occ_disp[:, 0], occ_disp[:, 2], s=8, c="#a78bfa", alpha=0.72, marker="x", linewidths=1.0, label="Occluded (shadow)")
     if added_disp.shape[0] > 0:
         ax_xy.scatter(added_disp[:, 0], added_disp[:, 1], s=7, c="#ef4444", alpha=0.9, label="Added")
         ax_xz.scatter(added_disp[:, 0], added_disp[:, 2], s=7, c="#ef4444", alpha=0.9, label="Added")
@@ -91,36 +96,47 @@ def generate_overview_png(
         rect_xz = patches.Rectangle((bx0, bz0), max(sx, 0.08), max(sz, 0.08), linewidth=1.8, edgecolor=col, facecolor="none")
         ax_xy.add_patch(rect_xy)
         ax_xz.add_patch(rect_xz)
-        lbl_bbox = {"boxstyle": "round,pad=0.22", "facecolor": "#0b1120", "edgecolor": col, "alpha": 0.88, "linewidth": 0.9}
+        lbl_bbox = {"boxstyle": "round,pad=0.22", "facecolor": "#0b1120", "edgecolor": col, "alpha": 0.90, "linewidth": 0.9}
         ax_xy.text(
             c.centroid[0],
-            c.bbox_max[1] + 0.22,
+            c.bbox_max[1] + 0.18,
             f"{c.id} ({c.change_type})",
             color=col,
             fontsize=8,
             ha="center",
+            va="bottom",
             fontweight="bold",
             bbox=lbl_bbox,
         )
         ax_xz.text(
             c.centroid[0],
-            c.bbox_max[2] + 0.16,
+            c.bbox_max[2] + 0.12,
             c.id,
             color=col,
             fontsize=8,
             ha="center",
+            va="bottom",
             fontweight="bold",
             bbox=lbl_bbox,
         )
 
-    ax_xy.set_title("Top-Down Plan View (XY)", color="#f8fafc", fontsize=12, pad=10, fontweight="bold")
+    ax_xy.set_title("Top-Down Plan View (XY)", color="#f8fafc", fontsize=12, pad=12, fontweight="bold")
     ax_xy.set_xlabel("X (m)", color="#cbd5e1", fontsize=10)
     ax_xy.set_ylabel("Y (m)", color="#cbd5e1", fontsize=10)
     ax_xy.set_aspect("equal", adjustable="datalim")
 
-    ax_xz.set_title("Side Elevation View (XZ)", color="#f8fafc", fontsize=12, pad=10, fontweight="bold")
+    ax_xz.set_title("Side Elevation View (XZ)", color="#f8fafc", fontsize=12, pad=12, fontweight="bold")
     ax_xz.set_xlabel("X (m)", color="#cbd5e1", fontsize=10)
     ax_xz.set_ylabel("Z Height (m)", color="#cbd5e1", fontsize=10)
+
+    # Ensure headroom above the highest anomaly label pill so nothing touches subplot titles
+    if clusters:
+        y_lo, y_hi = ax_xy.get_ylim()
+        max_top_y = max(c.bbox_max[1] for c in clusters)
+        ax_xy.set_ylim(y_lo, max(y_hi, max_top_y + max(0.55, (y_hi - y_lo) * 0.14)))
+        z_lo, z_hi = ax_xz.get_ylim()
+        max_top_z = max(c.bbox_max[2] for c in clusters)
+        ax_xz.set_ylim(z_lo, max(z_hi, max_top_z + max(0.32, (z_hi - z_lo) * 0.14)))
 
     handles, labels = ax_xy.get_legend_handles_labels()
     if handles:
@@ -129,12 +145,12 @@ def generate_overview_png(
             labels,
             loc="upper right",
             bbox_to_anchor=(0.98, 0.96),
-            ncol=4,
+            ncol=len(handles),
             frameon=True,
             facecolor="#0f172a",
             edgecolor="#334155",
             labelcolor="#e2e8f0",
-            fontsize=9,
+            fontsize=8.5,
         )
         for handle in leg.legend_handles:
             if hasattr(handle, "set_sizes"):
@@ -149,13 +165,14 @@ def generate_overview_png(
         fontsize=15,
         fontweight="bold",
     )
+    occ_text = f"  Occluded: {metrics.occluded_count}" if metrics.occluded_count > 0 else ""
     subtitle = (
         f"Robot: {metrics.robot_profile} ({metrics.runtime_mode})   |   "
-        f"Raw: {metrics.raw_points:,} pts → Voxels: {metrics.voxel_points:,} ({metrics.compression_ratio:.1f}×)   |   "
-        f"Coverage: {metrics.coverage_m2:.1f} m²   |   "
-        f"Added: {metrics.added_count}  Removed: {metrics.removed_count}  Stale Dropped: {metrics.stale_dropped}"
+        f"Raw: {metrics.raw_points:,} pts -> Voxels: {metrics.voxel_points:,} ({metrics.compression_ratio:.1f}x)   |   "
+        f"Coverage: {metrics.coverage_m2:.1f} m2   |   "
+        f"Added: {metrics.added_count}  Removed: {metrics.removed_count}{occ_text}  Stale Dropped: {metrics.stale_dropped}"
     )
-    fig.text(0.06, 0.895, subtitle, color="#94a3b8", fontsize=9.5, ha="left")
+    fig.text(0.06, 0.892, subtitle, color="#94a3b8", fontsize=9.5, ha="left")
 
     fig.savefig(target, dpi=140, facecolor=fig.get_facecolor())
     plt.close(fig)
@@ -171,6 +188,7 @@ def generate_html_report(
     metrics: MissionMetrics,
     out_path: str | Path,
     evidence_images: Mapping[str, str | Path] | None = None,
+    occluded_pts: np.ndarray | None = None,
 ) -> Path:
     """Write a standalone, zero-CDN interactive HTML 3D mission report."""
     target = Path(out_path)
@@ -180,6 +198,7 @@ def generate_html_report(
     patrol_disp = _downsample_for_display(patrol_pts, 4_500)
     added_disp = _downsample_for_display(added_pts, 4_000)
     removed_disp = _downsample_for_display(removed_pts, 4_000)
+    occ_disp = _downsample_for_display(occluded_pts, 4_000) if occluded_pts is not None else np.empty((0, 3), dtype=np.float32)
 
     def _pack(arr: np.ndarray) -> list[list[float]]:
         if arr.size == 0:
@@ -216,6 +235,7 @@ def generate_html_report(
         "patrol": _pack(patrol_disp),
         "added": _pack(added_disp),
         "removed": _pack(removed_disp),
+        "occluded": _pack(occ_disp),
         "clusters": cluster_payload,
         "metrics": metrics.to_dict(),
     }
@@ -359,6 +379,7 @@ def generate_html_report(
     <div class="kpi"><div class="label">Coverage</div><div class="val">{metrics.coverage_m2:.1f} m²</div></div>
     <div class="kpi"><div class="label">Added Anomalies</div><div class="val added">{metrics.added_count}</div></div>
     <div class="kpi"><div class="label">Removed Objects</div><div class="val removed">{metrics.removed_count}</div></div>
+    <div class="kpi"><div class="label">Occluded Suppressed</div><div class="val" style="color:#a78bfa">{metrics.occluded_count}</div></div>
     <div class="kpi"><div class="label">Stale / Dup Dropped</div><div class="val">{metrics.stale_dropped + metrics.duplicate_dropped}</div></div>
   </section>
 
@@ -369,6 +390,7 @@ def generate_html_report(
         <label class="toggle"><input type="checkbox" id="chk-patrol" checked /><span class="swatch" style="background:#64748b"></span>Patrol</label>
         <label class="toggle"><input type="checkbox" id="chk-added" checked /><span class="swatch" style="background:#ef4444"></span>Added</label>
         <label class="toggle"><input type="checkbox" id="chk-removed" checked /><span class="swatch" style="background:#facc15"></span>Removed</label>
+        <label class="toggle"><input type="checkbox" id="chk-occluded" checked /><span class="swatch" style="background:#a78bfa"></span>Occluded</label>
         <label class="toggle"><input type="checkbox" id="chk-boxes" checked />3D Boxes</label>
       </div>
       <div class="controls">
@@ -521,6 +543,7 @@ def generate_html_report(
 
       if (document.getElementById('chk-patrol').checked) drawPoints(DATA.patrol, '#64748b', 1.5, 0.32, w, h);
       if (document.getElementById('chk-base').checked) drawPoints(DATA.baseline, '#22d3ee', 2.0, 0.72, w, h);
+      if (document.getElementById('chk-occluded').checked) drawPoints(DATA.occluded, '#a78bfa', 2.4, 0.72, w, h);
       if (document.getElementById('chk-added').checked) drawPoints(DATA.added, '#ef4444', 2.8, 0.96, w, h);
       if (document.getElementById('chk-removed').checked) drawPoints(DATA.removed, '#facc15', 2.8, 0.96, w, h);
       if (document.getElementById('chk-boxes').checked) {{
@@ -579,7 +602,7 @@ def generate_html_report(
       render();
     }}, {{ passive: false }});
 
-    for (const id of ['chk-base', 'chk-patrol', 'chk-added', 'chk-removed', 'chk-boxes']) {{
+    for (const id of ['chk-base', 'chk-patrol', 'chk-added', 'chk-removed', 'chk-occluded', 'chk-boxes']) {{
       document.getElementById(id).addEventListener('change', render);
     }}
     window.addEventListener('resize', resize);

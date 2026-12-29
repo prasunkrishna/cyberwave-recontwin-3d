@@ -105,6 +105,7 @@ class MissionMetrics:
     duplicate_dropped: int = 0
     pose_skew_dropped: int = 0
     nan_dropped: int = 0
+    occluded_count: int = 0
     baseline_voxels: int = 0
     patrol_voxels: int = 0
     voxel_size_m: float = 0.08

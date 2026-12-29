@@ -12,7 +12,7 @@ def launch_open3d_viewer(
     added_pts: np.ndarray,
     removed_pts: np.ndarray,
     clusters: list[AnomalyCluster],
-    window_name: str = "ReconTwin 3D — Live Diff Viewer",
+    window_name: str = "ReconTwin 3D: Live Diff Viewer",
 ) -> None:
     """Open an interactive Open3D window. Lazily imports open3d only when invoked."""
     try:
