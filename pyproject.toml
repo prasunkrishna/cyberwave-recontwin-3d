@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recontwin"
+version = "0.1.0"
+description = "Autonomous 3D voxel mapping and volumetric change-detection digital twin for Cyberwave"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Prasun Krishna" }
+]
+dependencies = [
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "pillow>=10.0.0",
+    "cyberwave>=0.7.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "matplotlib>=3.8.0",
+]
+viewer = [
+    "open3d>=0.18.0",
+]
+
+[project.scripts]
+recontwin = "recontwin.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

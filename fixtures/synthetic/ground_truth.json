@@ -1,0 +1,32 @@
+{
+  "added": [
+    {
+      "name": "aisle_crate",
+      "centroid": [
+        4.8,
+        0.25,
+        0.425
+      ],
+      "size_m": [
+        0.9,
+        0.8,
+        0.85
+      ]
+    }
+  ],
+  "removed": [
+    {
+      "name": "euro_pallet_stack_b",
+      "centroid": [
+        7.2,
+        1.45,
+        0.3
+      ],
+      "size_m": [
+        1.2,
+        0.8,
+        0.6
+      ]
+    }
+  ]
+}
